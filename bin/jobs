@@ -1,0 +1,2 @@
+#!/bin/sh
+exec bundle exec rails system:start_notebook_worker

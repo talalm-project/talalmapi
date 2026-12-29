@@ -1,0 +1,29 @@
+name: Rails
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      RAILS_ENV: test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: localhost
+      DB_PORT: 5432
+      STORAGE_S3_ACCESS_KEY_ID: test
+      STORAGE_S3_SECRET_ACCESS_KEY: test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: sudo apt-get update && sudo apt-get install -y latexmk texlive-latex-base
+      - run: bundle exec rails db:prepare zeitwerk:check
+      - run: bundle exec rspec
+      - run: bundle exec brakeman --quiet --no-pager
