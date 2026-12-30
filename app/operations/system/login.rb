@@ -19,6 +19,7 @@ module System
     def execute!
       if @email.present?
         @user = User.find_by_email(@email)
+        @user ||= User.find_by(email: @email.strip.downcase) if @email.is_a?(String)
       end
 
       if @email.blank?

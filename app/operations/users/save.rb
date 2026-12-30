@@ -66,7 +66,7 @@ module Users
           @payload[:email] << "required"
         elsif (@email =~ URI::MailTo::EMAIL_REGEXP).nil?
           @payload[:email] << "invalid format"
-        elsif User.find_by_email(@email).present?
+        elsif email_taken?
           @payload[:email] << "already taken"
         end
 
@@ -107,6 +107,10 @@ module Users
       end
 
       count_errors!
+    end
+
+    def email_taken?
+      User.exists?(email: @email)
     end
 
     def validate_role!

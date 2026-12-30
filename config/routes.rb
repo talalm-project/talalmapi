@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   scope ENV.fetch("API_PREFIX", "") do
     draw :system
+    draw :registration
     draw :users
     get "health", to: "system#health"
     get "system/doctor", to: "workspace#doctor"
