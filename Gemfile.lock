@@ -80,8 +80,8 @@ GEM
       public_suffix (>= 2.0.2, < 8.0)
     afm (1.0.1)
     aws-eventstream (1.4.1)
-    aws-partitions (1.1328.0)
-    aws-sdk-core (3.278.2)
+    aws-partitions (1.1329.0)
+    aws-sdk-core (3.279.0)
       aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
@@ -90,11 +90,11 @@ GEM
       jmespath (~> 1, >= 1.6.1)
       logger
       rexml (~> 3.4, >= 3.4.2)
-    aws-sdk-kms (1.149.0)
-      aws-sdk-core (~> 3, >= 3.278.0)
+    aws-sdk-kms (1.150.0)
+      aws-sdk-core (~> 3, >= 3.279.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.250.0)
-      aws-sdk-core (~> 3, >= 3.278.0)
+    aws-sdk-s3 (1.251.0)
+      aws-sdk-core (~> 3, >= 3.279.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
     aws-sigv4 (1.12.1)
@@ -138,8 +138,12 @@ GEM
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
+    faraday-multipart (1.2.0)
+      multipart-post (~> 2.0)
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
+    faraday-retry (2.4.0)
+      faraday (~> 2.0)
     globalid (1.5.0)
       activesupport (>= 6.1)
     hashdiff (2.0.1)
@@ -198,6 +202,7 @@ GEM
       drb (~> 2.0)
       prism (>= 1.5, < 3)
     msgpack (1.8.8)
+    multipart-post (2.4.1)
     neighbor (1.2.1)
       activerecord (>= 7.2)
     net-http (0.11.1)
@@ -312,7 +317,19 @@ GEM
       rspec-mocks (>= 3.13.0, < 5.0.0)
       rspec-support (>= 3.13.0, < 5.0.0)
     rspec-support (3.13.8)
-    rubyzip (3.10.1)
+    ruby_llm (2.3.0)
+      base64
+      faraday (>= 1.10.0, != 2.0.0)
+      faraday-multipart (>= 1)
+      faraday-net_http (>= 1)
+      faraday-retry (>= 1)
+      json (< 4)
+      logger
+      marcel (>= 1.0, < 3)
+      schematist (~> 1.1)
+      zeitwerk (~> 2)
+    rubyzip (3.10.2)
+    schematist (1.1.0)
     securerandom (0.4.1)
     sshkit (1.25.1)
       base64
@@ -355,7 +372,6 @@ DEPENDENCIES
   dotenv-rails
   factory_bot_rails
   faker
-  faraday
   json
   jwt
   kamal
@@ -367,6 +383,7 @@ DEPENDENCIES
   rack-cors
   rails
   rspec-rails
+  ruby_llm (~> 2.3.0)
   rubyzip
   thruster
   tzinfo-data
@@ -389,10 +406,10 @@ CHECKSUMS
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
   afm (1.0.1) sha256=4fc98c6ea9cad60c25ae12bad517513b0d6fdbedc099e25be88bf47977b7d879
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
-  aws-partitions (1.1328.0) sha256=3d4a53f26380803a3a31a751a3cbab006db814f6e34f550d5283024fa3d0712c
-  aws-sdk-core (3.278.2) sha256=fbccf89af3dc137358d10c4b0d365f9590b3c58f3ccad7072d8e6140b19e73e9
-  aws-sdk-kms (1.149.0) sha256=3e245e309b7403b19046f1546f425a24d83ae1f94928e9e49df6d6569fa04661
-  aws-sdk-s3 (1.250.0) sha256=013492ff30cf160f759cfeb271d377c9db464fcb04112b9b289efc85dd71abdf
+  aws-partitions (1.1329.0) sha256=98bf88d1211cc3878a23d57d63d2856a55211432ae0d750a73d7a8b43b8852b1
+  aws-sdk-core (3.279.0) sha256=a7726f7826240611df27c9592f5363700004a939312ca993699a7c783f7519d9
+  aws-sdk-kms (1.150.0) sha256=327f5ad2c07b4dde24376657ce5c31bd5291efe68e60db97c8f9b4a6c757407d
+  aws-sdk-s3 (1.251.0) sha256=571d9eb669e4db7b499d5bb6c22cf207ccd603b34150a753e323272db386c615
   aws-sigv4 (1.12.1) sha256=6973ff95cb0fd0dc58ba26e90e9510a2219525d07620c8babeb70ef831826c00
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   bcrypt (3.1.22) sha256=1f0072e88c2d705d94aff7f2c5cb02eb3f1ec4b8368671e19112527489f29032
@@ -418,7 +435,9 @@ CHECKSUMS
   factory_bot_rails (6.5.1) sha256=d3cc4851eae4dea8a665ec4a4516895045e710554d2b5ac9e68b94d351bc6d68
   faker (3.8.0) sha256=c147b308df73a90f27a4fc84f18d4c22ef0ad9c2a64b2b61c86fd0ca71753efc
   faraday (2.17.0) sha256=03133b59bf91442cc161eca7300b5c923024d2f67100b651baf584ce3d6c081d
+  faraday-multipart (1.2.0) sha256=7d89a949693714176f612323ca13746a2ded204031a6ba528adee788694ef757
   faraday-net_http (3.5.0) sha256=2e7094c34e38754ee048cc3df47376f8657005d9375f8473bce1c3b526a22e36
+  faraday-retry (2.4.0) sha256=7b79c48fb7e56526faf247b12d94a680071ff40c9fda7cf1ec1549439ad11ebe
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   hashery (2.2.2) sha256=786b64d98ecb889caa854c7dc916ee016a87c817a7af0dd8d0df66bb585f19e5
@@ -441,6 +460,7 @@ CHECKSUMS
   mini_portile2 (2.8.9) sha256=0cd7c7f824e010c072e33f68bc02d85a00aeb6fce05bb4819c03dfd3c140c289
   minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
   msgpack (1.8.8) sha256=c7eab4ba08d2b272bf1d8bf1c2f9342b90d8e7a230efd2bf66389052f123320e
+  multipart-post (2.4.1) sha256=9872d03a8e552020ca096adadbf5e3cb1cd1cdd6acd3c161136b8a5737cdb4a8
   neighbor (1.2.1) sha256=72de3ab0b17dfa28ebc6302d201c479ddcfcab96b4c392eae7500d47da464b93
   net-http (0.11.1) sha256=2d9b4c8547220c22943efa35447b324a8f84151a98a15159ff62f608981aac48
   net-imap (0.7.0) sha256=9ae3951a7a293678b7270496024354c8aae77e1040a2bc78f7245439fe35c5f7
@@ -482,7 +502,9 @@ CHECKSUMS
   rspec-mocks (3.13.9) sha256=ea5c7ff3054a6098ca6039aacef80aec69d5a8a3ef80be8fc88337359b672a30
   rspec-rails (8.1.2) sha256=b521cbd3c36fd3a6773f83bcb2748517a1fda3cd5ededd8f256ebc66583d3934
   rspec-support (3.13.8) sha256=e4160030309b7e3e9d9863dfe720a35dfcc577162f5402cd68fc8c5258a0ffd6
-  rubyzip (3.10.1) sha256=918180eeb9187e367c0fa1953f256b3e6e4a04e8c26651645bb3b3e097df117e
+  ruby_llm (2.3.0) sha256=f636b8b055db35cdc98985af8ec59776e52711579acc8f4f6eb18d34fd1e0bfb
+  rubyzip (3.10.2) sha256=eb58572c96de851ed55f0b05eb2176b2102c1719eaab363e123f1634132b72b8
+  schematist (1.1.0) sha256=905d8f0286830926e77e0d631bee325ee741c4b99640bc99735593b40ba73e7b
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   sshkit (1.25.1) sha256=be3f10b9d6eb0b44d5eaba3f7cbe41bc6bb894bce4339688ac20124391455b78
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73

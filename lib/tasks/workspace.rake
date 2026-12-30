@@ -1,4 +1,14 @@
 namespace :system do
+  desc "Fill missing local model settings and probe the embedding server"
+  task configure_local_llm: :environment do
+    admin = User.active.find_by(role: "admin", email: ENV.fetch("ADMIN_EMAIL", "admin@example.com"))
+    abort "Set ADMIN_EMAIL to an existing active administrator." unless admin
+    result = ModelSettings::ConfigureLocalLlm.new(admin).execute!
+    puts result ? "Saved missing model settings." : "Both models already configured."
+  rescue ApiError => error
+    abort error.payload.to_json
+  end
+
   desc "Process pending notebook files and paper compilation jobs"
   task start_notebook_worker: :environment do
     stopping = false

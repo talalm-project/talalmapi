@@ -20,7 +20,12 @@ class Inference < Provider
       messages = [{ role: "system", content: system }, *messages]
     end
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    result = post({ "max_tokens" => @config["default_output_tokens"] }.merge(options).merge(messages: messages))
+    result = request do |context, model|
+      chat = context.chat(**model)
+      params = { "max_tokens" => @config["default_output_tokens"] }.merge(options)
+      # Preserve the original wire roles (including developer) and message metadata.
+      chat.with_provider_options(params.merge(messages: messages)).generate.raw.body
+    end
     elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
     choices = result["choices"]
     invalid_response! unless choices.is_a?(Array) && choices.first.is_a?(Hash) &&

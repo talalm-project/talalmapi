@@ -21,9 +21,34 @@ Before running database tasks, verify DB_HOST, DB_PORT, APP_NAME and any DATABAS
 
 Run `bundle exec rails routes` for the full inventory. API_PREFIX defaults to an empty string. POST /login returns a JWT used as a Bearer token. GET /health returns application status. The original notebook, user, dashboard, upload, paper and compilation paths are retained. Local GGUF discovery and per-request model selection are retired.
 
+### Local models with RubyLLM
+
+The API and indexing worker use RubyLLM with separate OpenAI-compatible endpoints. Start both llama.cpp servers using the [Linux workspace setup](../README.md#use-local-llm-on-linux). After seeding the administrator, run the following command from this directory for host Rails.
+
+```sh
+bin/rails system:configure_local_llm
+```
+
+For the Linux Compose setup, run this from the workspace root instead.
+
+```sh
+docker compose -f docker-compose.dev.yml -f docker-compose.local-llm.yml exec api bin/rails system:configure_local_llm
+```
+
+The command uses the following defaults. Override them in the host Rails `.env` or pass each override with `exec -e NAME=value` in Compose. Set `ADMIN_EMAIL` if the active administrator differs from `admin@example.com`.
+
+| Variable | Default |
+| --- | --- |
+| `LLM_INFERENCE_ENDPOINT` | `http://127.0.0.1:8080/v1/chat/completions` |
+| `LLM_INFERENCE_MODEL` | `models/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf` |
+| `LLM_EMBEDDING_ENDPOINT` | `http://127.0.0.1:8081/v1/embeddings` |
+| `LLM_EMBEDDING_MODEL` | `models/bge-small-f16.gguf` |
+
+Setup fills only missing sections. It probes a new embedding endpoint before saving anything and leaves inference testing to **Settings → Global models**. The database remains authoritative on restart. Use Settings to change saved values, supply optional API keys or confirm a reindex. Give each embedding model a distinct ID. No cloud fallback is configured.
+
 ### Global settings
 
-For loopback-only llama.cpp servers see the [Linux workspace setup](../README.md#use-local-llm-on-linux). Chunk size and overlap are counted in characters. When the encoder explicitly rejects an oversized input, the worker halves the window at the same offset and caps overlap at half the reduced size. It keeps that size for the rest of the document, with up to eight reductions per document. The saved settings stay unchanged. If chat history exceeds the embedding limit, retrieval retries with the current question alone. An oversized question returns HTTP 422.
+Chunk size and overlap are counted in characters. When the encoder explicitly rejects an oversized input, the worker halves the window at the same offset and caps overlap at half the reduced size. It keeps that size for the rest of the document, with up to eight reductions per document. The saved settings stay unchanged. If chat history exceeds the embedding limit, retrieval retries with the current question alone. An oversized question returns HTTP 422.
 
 GET /system/model_settings returns the revision, configuration flags, model summaries, dimensions and generation limits. Admins also see configuration, key presence and file counts. PUT the current revision with either section or both. Each supplied section is a complete replacement. Omit api_key to retain the saved key for an unchanged URL, send null to clear it or provide a replacement key. Changing a URL with a saved key requires an explicit key decision.
 

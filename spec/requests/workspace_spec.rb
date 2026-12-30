@@ -63,6 +63,34 @@ RSpec.describe "TalaLM workspace", type: :request do
     call_api(:post, "#{settings}/embed", { prompt: "hi" }, 502)
   end
 
+  it "preserves chat roles, options and usage on a keyless custom endpoint" do
+    url = "http://127.0.0.1:8080/custom/chat"
+    messages = [{ "role" => "developer", "content" => "Be concise." }, { "role" => "user", "content" => "Hi" }]
+    call_api(:put, settings, revision: 0, generation: { endpoint: url, model: "local" })
+    stub_request(:post, url).with do |request|
+      !request.headers.key?("Authorization") && JSON.parse(request.body).slice("model", "messages", "temperature", "max_tokens") ==
+        { "model" => "local", "messages" => messages, "temperature" => 0, "max_tokens" => 10 }
+    end.to_return(headers: { "Content-Type" => "application/json" }, body: {
+      choices: [{ message: { content: "Hi!" }, finish_reason: "stop" }],
+      usage: { prompt_tokens: 5, completion_tokens: 2 }
+    }.to_json)
+    result = call_api(:post, "#{settings}/infer", input: messages, options: { temperature: 0, max_tokens: 10 })
+    expect(result["details"]).to include("total_tokens" => 7, "finish_reason" => "stop")
+  end
+
+  it "sanitizes malformed responses and provider errors" do
+    call_api(:put, settings, revision: 0, generation: chat, embedding: embed)
+    stub_request(:post, chat[:endpoint]).to_return(
+      { status: 401, body: '{"error":{"message":"secret-chat"}}' },
+      { body: 'not json' }, { body: '{"choices":[{"message":{"content":42}}]}' })
+    3.times do
+      result = call_api(:post, "#{settings}/infer", { prompt: "Hi" }, 502)
+      expect(result.to_json).not_to include("secret-chat")
+    end
+    stub_request(:post, embed[:endpoint]).to_return(body: '{"data":[null]}')
+    call_api(:post, "#{settings}/embed", { prompt: "Hi" }, 502)
+  end
+
   context "as a regular user" do
     let(:user_role) { "user" }
 

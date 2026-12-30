@@ -25,7 +25,7 @@ group :development, :test do
   gem "brakeman", require: false
 end
 
-gem "faraday"
+gem "ruby_llm", "~> 2.3.0"
 gem "aws-sdk-s3", require: "aws-sdk-s3"
 gem "neighbor"
 gem "rubyzip", require: "zip"

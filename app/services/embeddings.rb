@@ -19,9 +19,7 @@ class Embeddings < Provider
 
   def vector(text)
     ApiError.invalid(:input) unless text.is_a?(String) && text.present?
-    rows = post(input: text)["data"]
-    invalid_response! unless rows.is_a?(Array) && rows.first.is_a?(Hash)
-    vector = rows.first["embedding"]
+    vector = request { |context, model| context.embed(text, **model).vectors }
     invalid_response! unless vector.is_a?(Array) && vector.size.between?(1, 16_000) &&
       vector.all? { |v| v.is_a?(Numeric) && v.finite? } && vector.any?(&:nonzero?) &&
       (!@dimensions || vector.size == @dimensions)
