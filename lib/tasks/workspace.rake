@@ -71,6 +71,30 @@ namespace :services do
 end
 
 namespace :users do
+  desc "Create the default administrator outside production"
+  task create_default_admin: :environment do
+    abort "Use users:create_admin in production" if Rails.env.production?
+
+    email = "admin@example.com"
+    if User.exists?(email: email)
+      puts "Skipping #{email} because the account already exists."
+      next
+    end
+
+    cmd = Users::Save.new(
+      first_name: "admin",
+      last_name: "example",
+      email: email,
+      role: "admin",
+      password: "password",
+      password_confirmation: "password"
+    )
+    cmd.execute!
+    abort cmd.payload.to_json unless cmd.valid?
+
+    puts "Created administrator #{email}."
+  end
+
   desc "Create an administrator with ADMIN_EMAIL and ADMIN_PASSWORD"
   task create_admin: :environment do
     abort "Set ADMIN_EMAIL and ADMIN_PASSWORD" if ENV["ADMIN_EMAIL"].blank? || ENV["ADMIN_PASSWORD"].blank?
